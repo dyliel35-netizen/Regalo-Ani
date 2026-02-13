@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ramo, Carta, Video y Corazón Final</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(to top, #fff0f5, #fffaf0, #fff);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+h1 {
+    font-family: 'Roboto Slab', serif;
+    font-size: 36px;
+    color: #e48ca2;
+    margin-top: 20px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+}
+
+button {
+    font-family: 'Quicksand', sans-serif;
+    padding: 12px 25px;
+    font-size: 18px;
+    background: #f8c8d8;
+    color: black; /* letras negras */
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    transition: 0.3s;
+    margin: 15px 0;
+    display: block;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+#ramo {
+    width: 50%;
+    max-width: 250px;
+    margin: 15px 0;
+    display: none;
+}
+
+.carta {
+    display: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 18px;
+    color: #555;
+    width: 90%;
+    max-width: 400px;
+    margin: 15px auto;
+    padding: 15px 20px;
+    background: rgba(255,245,245,0.6);
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    text-align: left;
+    line-height: 1.4;
+}
+
+#video {
+    display: none;
+    width: 80%;
+    max-width: 400px;
+    margin: 20px auto;
+    border-radius: 15px;
+}
+
+#contador {
+    font-family: 'Roboto Slab', serif;
+    font-size: 20px;
+    color: #555;
+    margin: 15px 0;
+}
+
+#mensajeFinal {
+    display: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 20px;
+    color: #e48ca2;
+    margin-top: 20px;
+}
+
+.corazon {
+    position: absolute;
+    font-size: 16px;
+    animation: flotar 6s linear infinite;
+}
+
+@keyframes flotar {
+    0% { transform: translateY(0); opacity:1; }
+    100% { transform: translateY(-500px); opacity:0; }
+}
+
+/* Canvas corazón estático */
+#canvasCorazon {
+    display: none;
+    margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>Para Ani 🌸</h1>
+
+<!-- Botón para mostrar el ramo -->
+<button id="btnRamo">Ver tu ramo 💛</button>
+
+<!-- Ramo -->
+<img id="ramo" src="ramo.png" alt="Ramo de girasoles">
+
+<!-- Botón para abrir la carta -->
+<button id="btnCarta" style="display:none;">Aún hay más sorpresas 💌</button>
+
+<!-- Carta -->
+<div class="carta" id="carta">
+Querida Ani, estamos juntos desde hace 862 días y digo WOW, es demasiado.  
+La verdad te quiero agradecer por todo lo que hiciste por mí, por amarme, por quererme como soy, aunque a veces sea rarito o molesto.  
+Quiero decirte que te amo demasiado, un montón, INFINITAMENTE.  
+Te amo mi Prinshesha, te agradezco por seguir conmigo a pesar de todo, estás conmigo en las buenas y en las malas.  
+Gracias de verdad y feliz Día de San Valentín, mi enanita. 💖
+</div>
+
+<!-- Botón para abrir el video -->
+<button id="btnVideo" style="display:none;">Ver video 🎥</button>
+
+<!-- Video -->
+<video id="video" controls>
+    <source src="video.mp4" type="video/mp4">
+    Tu navegador no soporta video.
+</video>
+
+<!-- Botón final para mostrar corazón -->
+<button id="btnCorazon" style="display:none;">Presiónalo :3</button>
+
+<!-- Canvas para el corazón -->
+<canvas id="canvasCorazon" width="300" height="300"></canvas>
+
+<!-- Mensaje final debajo del corazón -->
+<div id="mensajeFinal">Te amo todo un universo Iris Fretes Att: Elishito :3</div>
+
+<!-- Contador -->
+<div id="contador"></div>
+
+<!-- Música de fondo -->
+<audio id="musica" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const btnRamo = document.getElementById("btnRamo");
+const btnCarta = document.getElementById("btnCarta");
+const btnVideo = document.getElementById("btnVideo");
+const btnCorazon = document.getElementById("btnCorazon");
+const ramo = document.getElementById("ramo");
+const carta = document.getElementById("carta");
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvasCorazon");
+const mensajeFinal = document.getElementById("mensajeFinal");
+const musica = document.getElementById("musica");
+
+const ctx = canvas.getContext("2d");
+
+// Mostrar ramo
+btnRamo.addEventListener("click", () => {
+    ramo.style.display = "block";
+    btnRamo.style.display = "none";
+    btnCarta.style.display = "block";
+    musica.play();
+    crearCorazones();
+});
+
+// Mostrar carta
+btnCarta.addEventListener("click", () => {
+    carta.style.display = "block";
+    btnCarta.style.display = "none";
+    btnVideo.style.display = "block";
+});
+
+// Mostrar video
+btnVideo.addEventListener("click", () => {
+    video.style.display = "block";
+    video.play();
+    btnVideo.style.display = "none";
+    btnCorazon.style.display = "block";
+});
+
+// Mostrar corazón estático
+btnCorazon.addEventListener("click", () => {
+    // Ocultar todo excepto música y corazones
+    ramo.style.display = "none";
+    carta.style.display = "none";
+    video.style.display = "none";
+    btnCorazon.style.display = "none";
+    
+    canvas.style.display = "block";
+    mensajeFinal.style.display = "block";
+    dibujarCorazon();
+});
+
+// Corazones flotando
+function crearCorazones() {
+    setInterval(() => {
+        let corazon = document.createElement("div");
+        corazon.classList.add("corazon");
+        corazon.innerHTML = "❤️";
+        corazon.style.left = Math.random() * window.innerWidth + "px";
+        corazon.style.top = window.innerHeight + "px";
+        corazon.style.fontSize = (14 + Math.random()*12) + "px";
+        document.body.appendChild(corazon);
+        setTimeout(()=>{corazon.remove();},6000);
+    }, 400);
+}
+
+// Contador desde 6 de octubre 2023
+let fechaInicio = new Date("2023-10-06T00:00:00");
+function actualizarContador(){
+    let ahora = new Date();
+    let diff = ahora - fechaInicio;
+
+    let segundos = Math.floor(diff/1000);
+    let dias = Math.floor(segundos/(3600*24));
+    segundos %= 3600*24;
+
+    let horas = Math.floor(segundos/3600);
+    segundos %= 3600;
+
+    let minutos = Math.floor(segundos/60);
+    segundos %= 60;
+
+    document.getElementById("contador").innerHTML =
+    "Desde el 6 de octubre de 2023 💛<br>" +
+    dias+" días, "+
+    horas+" horas, "+
+    minutos+" minutos, "+
+    segundos+" segundos ❤️";
+}
+setInterval(actualizarContador,1000);
+actualizarContador();
+
+// Función para dibujar un corazón estático con iniciales
+function dibujarCorazon(){
+    // Limpiar canvas por si acaso
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Dibujar corazón
+    ctx.beginPath();
+    ctx.moveTo(150, 150);
+    ctx.bezierCurveTo(150, 120, 90, 120, 90, 150);
+    ctx.bezierCurveTo(90, 180, 150, 210, 150, 230);
+    ctx.bezierCurveTo(150, 210, 210, 180, 210, 150);
+    ctx.bezierCurveTo(210, 120, 150, 120, 150, 150);
+    ctx.fillStyle = "#e48ca2";
+    ctx.fill();
+    ctx.strokeStyle = "#e48ca2";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Iniciales dentro
+    ctx.font = "bold 32px 'Roboto Slab', serif";
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("𝓓 x 𝓘", 150, 170);
+}
+</script>
+</body>
+</html>
